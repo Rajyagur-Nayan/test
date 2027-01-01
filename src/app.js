@@ -4,6 +4,8 @@ import helmet from "helmet";
 import morgan from "morgan";
 import compression from "compression";
 import cookieParser from "cookie-parser";
+import path from "path";
+import { fileURLToPath } from "url";
 import { env } from "./config/env.js";
 import routes from "./routes/index.js";
 import { apiLimiter } from "./middlewares/rateLimit.middleware.js";
@@ -11,7 +13,9 @@ import {
   errorHandler,
   notFoundHandler,
 } from "./middlewares/error.middleware.js";
-import path from "path";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 
@@ -47,23 +51,16 @@ if (!env.isProduction) {
   app.use(morgan("combined"));
 }
 
-// app.get("/", (_req, res) => {
-//   res.status(200).json({
-//     success: true,
-//     message: "Meridian API is running",
-//     health: "/api/v1/health",
-//   });
-// });
-
 app.use("/api", apiLimiter);
 app.use("/api/v1", routes);
 
-app.use(express.static(path.join(import.meta.dirname, "dist")));
+app.use(express.static(path.join(__dirname, "dist")));
 
 app.get("*", (req, res) => {
-  res.sendFile(path.join(import.meta.dirname, "dist", "index.html"));
+  res.sendFile(path.join(__dirname, "dist", "index.html"));
 });
 
 app.use(notFoundHandler);
 app.use(errorHandler);
+
 export default app;
